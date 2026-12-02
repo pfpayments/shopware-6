@@ -94,6 +94,13 @@ class Settings extends Struct {
 	protected $keepFailedPaymentsOrderOpen;
 
 	/**
+	 * GDPR mode: no customer data is sent to the portal before the order is placed.
+	 *
+	 * @var bool
+	 */
+	protected $gdprModeEnabled = false;
+
+	/**
 	 * User id
 	 *
 	 * @var int
@@ -232,6 +239,22 @@ class Settings extends Struct {
 	public function isKeepFailedPaymentsOrderOpen(): bool
 	{
 		return boolval($this->keepFailedPaymentsOrderOpen);
+	}
+
+	/**
+	 * @return bool
+	 */
+	public function isGdprModeEnabled(): bool
+	{
+		return boolval($this->gdprModeEnabled);
+	}
+
+	/**
+	 * @param bool $gdprModeEnabled
+	 */
+	public function setGdprModeEnabled(bool $gdprModeEnabled): void
+	{
+		$this->gdprModeEnabled = $gdprModeEnabled;
 	}
 
 	/**

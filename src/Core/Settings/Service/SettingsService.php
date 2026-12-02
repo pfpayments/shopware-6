@@ -34,6 +34,16 @@ class SettingsService {
 	public const CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED  = 'storefrontPaymentsUpdateEnabled';
 	public const CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN     = 'keepFailedPaymentsOrderOpen';
 	public const CONFIG_PRODUCT_CUSTOM_FIELDS_ALLOW_LIST    = 'productCustomFieldsAllowList';
+	public const CONFIG_GDPR_MODE_ENABLED                   = 'gdprModeEnabled';
+
+	/**
+	 * GDPR mode value written on a fresh installation.
+	 *
+	 * The default for new installations is still an open product decision, so it lives in one place
+	 * and can be flipped late. Existing installations are not affected by it: the update routine
+	 * always writes "disabled" for them, so their behaviour does not change after an update.
+	 */
+	public const GDPR_MODE_DEFAULT_FOR_NEW_INSTALLATIONS = false;
 
 	/**
 	 * List of config properties whose values allowed to be empty without triggering a warning in logger.
@@ -59,6 +69,7 @@ class SettingsService {
 		self::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED,
 		self::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED,
 		self::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN,
+		self::CONFIG_GDPR_MODE_ENABLED,
 
 		// Line Items
 		self::CONFIG_PRODUCT_CUSTOM_FIELDS_ALLOW_LIST

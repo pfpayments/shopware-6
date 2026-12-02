@@ -66,6 +66,10 @@
 		  "label": "Mantieni l'ordine aperto in caso di pagamento non riuscito.",
 		  "tooltipText": "Se questa impostazione è abilitata, l'ordine rimarrà aperto in caso di mancato pagamento."
 		},
+		"gdprModeEnabled": {
+			"label": "Modalità GDPR",
+			"tooltipText": "Se abilitata, i dati del cliente non vengono condivisi con la piattaforma PostFinance Checkout durante il recupero dei metodi di pagamento disponibili. Vengono inviati solo al momento dell'invio dell'ordine. Di conseguenza, il negozio potrebbe mostrare metodi di pagamento che il cliente non può selezionare, poiché non sono disponibili per quel cliente sulla piattaforma PostFinance Checkout."
+		},
 		"integration": {
 		  "label": "Integrazione",
 		  "options": {

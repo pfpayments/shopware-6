@@ -68,6 +68,10 @@
           "label": "Keep order open on failed payment",
           "tooltipText": "If this setting is enabled the order will be kept open for failed payments"
         },
+        "gdprModeEnabled": {
+          "label": "GDPR mode",
+          "tooltipText": "When enabled, customer data is not shared with the PostFinance Checkout platform when fetching the available payment methods. It is sent only when the order is placed. Consequently, the shop may display payment methods that the customer cannot select, as they are not available for that customer on the PostFinance Checkout platform."
+        },
         "integration": {
           "label": "Integration",
           "options": {

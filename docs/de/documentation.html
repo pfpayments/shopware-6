@@ -23,7 +23,7 @@
 		</a>
 	</li>
 	<li>
-		<a href="https://github.com/pfpayments/shopware-6/releases/tag/7.5.0/">
+		<a href="https://github.com/pfpayments/shopware-6/releases/tag/7.5.1/">
 			Source
 		</a>
 	</li>
@@ -547,15 +547,51 @@ Bitte beachten Sie, dass diese Option leer bleiben sollte, wenn Sie die Space Vi
 </div>
 </div>
 </li>
+<li>
+<p><strong>DSGVO-Modus</strong>: Wenn aktiviert, werden vor dem Aufgeben der Bestellung keine personenbezogenen Kundendaten an PostFinance Checkout übermittelt. Details siehe <a href="#_dsgvo_modus">DSGVO-Modus</a>.</p>
+</li>
 </ol>
 </div>
 </li>
 </ol>
 </div>					</div>
+</div>	<div class="chapter" id="_dsgvo_modus">
+	<div class="chapter-title">
+		<h1>
+			<span class="title-number">8</span>DSGVO-Modus					</h1>
+	</div>
+	<div class="chapter-body">
+					<div class="paragraph">
+<p>Standardmässig beginnt das Plugin, sobald ein Kunde den Warenkorb oder Checkout erreicht, die personenbezogenen Daten des Kunden an PostFinance Checkout zu übermitteln (Name, E-Mail-Adresse, Telefonnummer, Geburtsdatum, Geschlecht sowie Rechnungs-/Lieferadresse), sobald diese verfügbar sind, damit die verfügbaren Zahlungsarten bereits während des Einkaufs aktuell bleiben.</p>
+</div><div class="paragraph">
+<p>Wenn Sie den <strong>DSGVO-Modus</strong> in der Plugin-Konfiguration aktivieren (<strong>Einstellungen</strong> → <strong>Erweiterungen</strong> → <strong>PostFinance Checkout</strong> → <strong>Optionen</strong>), werden diese personenbezogenen Daten zurückgehalten, bis der Kunde die Bestellung tatsächlich aufgibt. Bis dahin erhält PostFinance Checkout nur den Warenkorbinhalt, die Währung, die Versandart sowie das Land der Rechnungs-/Lieferadresse (erforderlich, um die für dieses Land verfügbaren Zahlungsarten zu bestimmen). Vollständiger Name, E-Mail-Adresse, Telefonnummer, Geburtsdatum, Geschlecht, Firma sowie Strasse/Postleitzahl/Ort werden erst einmalig beim Aufgeben der Bestellung übermittelt.</p>
+</div><div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Der DSGVO-Modus ist standardmässig deaktiviert; bestehende Installationen behalten nach einem Update ihr bisheriges Verhalten. Die Einstellung kann global oder für jeden Verkaufskanal separat aktiviert werden.
+</td>
+</tr>
+</table>
+</div><div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Einige Zahlungsarten (z. B. Rechnungskauf oder Zahlungsarten mit Risikoprüfung) benötigen Kundendaten möglicherweise früher, um eine Transaktion zu akzeptieren. Bei aktiviertem DSGVO-Modus kann eine solche Zahlungsart im Checkout angeboten, aber erst im letzten Schritt abgelehnt werden, sobald PostFinance Checkout die erforderlichen Daten erhält. In diesem Fall sieht der Kunde eine reguläre Zahlungsfehlermeldung und kann es erneut versuchen oder eine andere Zahlungsart wählen. Zahlungsarten, die bereits für die Anzeige Name, Adresse oder Firmennamen des Kunden benötigen, werden bei aktiviertem DSGVO-Modus unter Umständen nicht angeboten.
+</td>
+</tr>
+</table>
+</div>					</div>
 </div>	<div class="chapter" id="_transaktionszustandsdiagramm">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">8</span>Transaktionszustandsdiagramm					</h1>
+			<span class="title-number">9</span>Transaktionszustandsdiagramm					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -565,7 +601,7 @@ Bitte beachten Sie, dass diese Option leer bleiben sollte, wenn Sie die Space Vi
 </div>							<div class="section" id="_zustandsabbildung_von_shopware_bestellungen">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">8.1</span>Zustandsabbildung von Shopware-Bestellungen					</h2>
+			<span class="title-number">9.1</span>Zustandsabbildung von Shopware-Bestellungen					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -573,7 +609,7 @@ Bitte beachten Sie, dass diese Option leer bleiben sollte, wenn Sie die Space Vi
 </div>							<div class="section" id="_allgemeine_anmerkungen_zu_bestellstatus">
 	<div class="section-title">
 		<h3>
-			<span class="title-number">8.1.1</span>Allgemeine Anmerkungen zu Bestellstatus					</h3>
+			<span class="title-number">9.1.1</span>Allgemeine Anmerkungen zu Bestellstatus					</h3>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -583,7 +619,7 @@ Bitte beachten Sie, dass diese Option leer bleiben sollte, wenn Sie die Space Vi
 </div>					<div class="section" id="_zustandsabbildung_des_shopware_zahlungsstatus">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">8.2</span>Zustandsabbildung des Shopware-Zahlungsstatus					</h2>
+			<span class="title-number">9.2</span>Zustandsabbildung des Shopware-Zahlungsstatus					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -610,7 +646,7 @@ Bitte beachten Sie, dass diese Option leer bleiben sollte, wenn Sie die Space Vi
 </div>							<div class="section" id="_allgemeine_anmerkungen_zu_zahlungsstatus">
 	<div class="section-title">
 		<h3>
-			<span class="title-number">8.2.1</span>Allgemeine Anmerkungen zu Zahlungsstatus					</h3>
+			<span class="title-number">9.2.1</span>Allgemeine Anmerkungen zu Zahlungsstatus					</h3>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -620,7 +656,7 @@ Bitte beachten Sie, dass diese Option leer bleiben sollte, wenn Sie die Space Vi
 </div>					<div class="section" id="_zustandsabbildung_des_shopware_lieferstatus">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">8.3</span>Zustandsabbildung des Shopware-Lieferstatus					</h2>
+			<span class="title-number">9.3</span>Zustandsabbildung des Shopware-Lieferstatus					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -646,7 +682,7 @@ Bitte beachten Sie, dass diese Option leer bleiben sollte, wenn Sie die Space Vi
 </div>	<div class="chapter" id="_transaktionsverwaltung">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">9</span>Transaktionsverwaltung					</h1>
+			<span class="title-number">10</span>Transaktionsverwaltung					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -654,7 +690,7 @@ Bitte beachten Sie, dass diese Option leer bleiben sollte, wenn Sie die Space Vi
 </div>							<div class="section" id="_bestellung_abschließen_erfassen">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.1</span>Bestellung abschließen (erfassen)					</h2>
+			<span class="title-number">10.1</span>Bestellung abschließen (erfassen)					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -682,7 +718,7 @@ Wenn der Abschluss in PostFinance Checkout ausstehend ist, bleibt die Bestellung
 </div>					<div class="section" id="_transaktion_stornieren">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.2</span>Transaktion stornieren					</h2>
+			<span class="title-number">10.2</span>Transaktion stornieren					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -706,7 +742,7 @@ Sie können nur Transaktionen stornieren, die noch nicht abgeschlossen sind.
 </div>					<div class="section" id="_rückerstattung_einer_transaktion">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.3</span>Rückerstattung einer Transaktion					</h2>
+			<span class="title-number">10.3</span>Rückerstattung einer Transaktion					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -732,7 +768,7 @@ Es kann einige Zeit dauern, bis Sie die Rückerstattung in Shopware sehen. Rück
 </div>					<div class="section" id="_bestellungen_auf_on_hold">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.4</span>Bestellungen auf On Hold					</h2>
+			<span class="title-number">10.4</span>Bestellungen auf On Hold					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -754,7 +790,7 @@ Es kann einige Zeit dauern, bis Sie die Rückerstattung in Shopware sehen. Rück
 </div>					<div class="section" id="_einschränkungen_der_synchronisierung_zwischen_whitelabelname_und_shopware">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.5</span>Einschränkungen der Synchronisierung zwischen PostFinance Checkout und Shopware					</h2>
+			<span class="title-number">10.5</span>Einschränkungen der Synchronisierung zwischen PostFinance Checkout und Shopware					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -765,7 +801,7 @@ Es kann einige Zeit dauern, bis Sie die Rückerstattung in Shopware sehen. Rück
 </div>					<div class="section" id="_tokenisierung">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.6</span>Tokenisierung					</h2>
+			<span class="title-number">10.6</span>Tokenisierung					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -785,7 +821,7 @@ Die Tokenisierung ist für Gast-Checkouts nicht verfügbar
 </div>					<div class="section" id="_wiederkehrende_zahlungen">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.7</span>Wiederkehrende Zahlungen					</h2>
+			<span class="title-number">10.7</span>Wiederkehrende Zahlungen					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -795,7 +831,7 @@ Tokenisierung unterstützt, kann er für Abonnements verwendet werden. Die wiede
 </div>					<div class="section" id="_hauptfunktionen">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.8</span>Hauptfunktionen					</h2>
+			<span class="title-number">10.8</span>Hauptfunktionen					</h2>
 	</div>
 	<div class="section-body">
 					<div class="ulist">
@@ -820,7 +856,7 @@ Tokenisierung unterstützt, kann er für Abonnements verwendet werden. Die wiede
 </div>					<div class="section" id="_fehlerbehebung">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.9</span>Fehlerbehebung					</h2>
+			<span class="title-number">10.9</span>Fehlerbehebung					</h2>
 	</div>
 	<div class="section-body">
 					<div class="ulist">
@@ -852,7 +888,7 @@ tail -f var/log/whitelabelname*.log</code></pre>
 </div>					<div class="section" id="_faqs">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.10</span>FAQs					</h2>
+			<span class="title-number">10.10</span>FAQs					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -881,7 +917,7 @@ A: Ja, das Plugin unterstützt Wallets wie Apple Pay.</p>
 </div>	<div class="chapter" id="_änderungsprotokoll">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">10</span>Änderungsprotokoll					</h1>
+			<span class="title-number">11</span>Änderungsprotokoll					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -890,7 +926,7 @@ A: Ja, das Plugin unterstützt Wallets wie Apple Pay.</p>
 </div>	<div class="chapter" id="_mitwirken">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">11</span>Mitwirken					</h1>
+			<span class="title-number">12</span>Mitwirken					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -901,7 +937,7 @@ A: Ja, das Plugin unterstützt Wallets wie Apple Pay.</p>
 </div>	<div class="chapter" id="_support">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">12</span>Support					</h1>
+			<span class="title-number">13</span>Support					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -996,111 +1032,116 @@ A: Ja, das Plugin unterstützt Wallets wie Apple Pay.</p>
 		<span class="item-title">Shop-Startanleitung</span>
 			</a>
     </li>					<li class="nav-level-1">
-	<a href="#_transaktionszustandsdiagramm">
+	<a href="#_dsgvo_modus">
 		<span class="item-number">8</span>
+		<span class="item-title">DSGVO-Modus</span>
+			</a>
+    </li>					<li class="nav-level-1">
+	<a href="#_transaktionszustandsdiagramm">
+		<span class="item-number">9</span>
 		<span class="item-title">Transaktionszustandsdiagramm</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-2">
 	<a href="#_zustandsabbildung_von_shopware_bestellungen">
-		<span class="item-number">8.1</span>
+		<span class="item-number">9.1</span>
 		<span class="item-title">Zustandsabbildung von Shopware-Bestellungen</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-3">
 	<a href="#_allgemeine_anmerkungen_zu_bestellstatus">
-		<span class="item-number">8.1.1</span>
+		<span class="item-number">9.1.1</span>
 		<span class="item-title">Allgemeine Anmerkungen zu Bestellstatus</span>
 			</a>
     </li>    		    	</ul>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_zustandsabbildung_des_shopware_zahlungsstatus">
-		<span class="item-number">8.2</span>
+		<span class="item-number">9.2</span>
 		<span class="item-title">Zustandsabbildung des Shopware-Zahlungsstatus</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-3">
 	<a href="#_allgemeine_anmerkungen_zu_zahlungsstatus">
-		<span class="item-number">8.2.1</span>
+		<span class="item-number">9.2.1</span>
 		<span class="item-title">Allgemeine Anmerkungen zu Zahlungsstatus</span>
 			</a>
     </li>    		    	</ul>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_zustandsabbildung_des_shopware_lieferstatus">
-		<span class="item-number">8.3</span>
+		<span class="item-number">9.3</span>
 		<span class="item-title">Zustandsabbildung des Shopware-Lieferstatus</span>
 			</a>
     </li>    		    	</ul>
     </li>					<li class="nav-level-1">
 	<a href="#_transaktionsverwaltung">
-		<span class="item-number">9</span>
+		<span class="item-number">10</span>
 		<span class="item-title">Transaktionsverwaltung</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-2">
 	<a href="#_bestellung_abschließen_erfassen">
-		<span class="item-number">9.1</span>
+		<span class="item-number">10.1</span>
 		<span class="item-title">Bestellung abschließen (erfassen)</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_transaktion_stornieren">
-		<span class="item-number">9.2</span>
+		<span class="item-number">10.2</span>
 		<span class="item-title">Transaktion stornieren</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_rückerstattung_einer_transaktion">
-		<span class="item-number">9.3</span>
+		<span class="item-number">10.3</span>
 		<span class="item-title">Rückerstattung einer Transaktion</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_bestellungen_auf_on_hold">
-		<span class="item-number">9.4</span>
+		<span class="item-number">10.4</span>
 		<span class="item-title">Bestellungen auf On Hold</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_einschränkungen_der_synchronisierung_zwischen_whitelabelname_und_shopware">
-		<span class="item-number">9.5</span>
+		<span class="item-number">10.5</span>
 		<span class="item-title">Einschränkungen der Synchronisierung zwischen PostFinance Checkout und Shopware</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_tokenisierung">
-		<span class="item-number">9.6</span>
+		<span class="item-number">10.6</span>
 		<span class="item-title">Tokenisierung</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_wiederkehrende_zahlungen">
-		<span class="item-number">9.7</span>
+		<span class="item-number">10.7</span>
 		<span class="item-title">Wiederkehrende Zahlungen</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_hauptfunktionen">
-		<span class="item-number">9.8</span>
+		<span class="item-number">10.8</span>
 		<span class="item-title">Hauptfunktionen</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_fehlerbehebung">
-		<span class="item-number">9.9</span>
+		<span class="item-number">10.9</span>
 		<span class="item-title">Fehlerbehebung</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_faqs">
-		<span class="item-number">9.10</span>
+		<span class="item-number">10.10</span>
 		<span class="item-title">FAQs</span>
 			</a>
     </li>    		    	</ul>
     </li>					<li class="nav-level-1">
 	<a href="#_änderungsprotokoll">
-		<span class="item-number">10</span>
+		<span class="item-number">11</span>
 		<span class="item-title">Änderungsprotokoll</span>
 			</a>
     </li>					<li class="nav-level-1">
 	<a href="#_mitwirken">
-		<span class="item-number">11</span>
+		<span class="item-number">12</span>
 		<span class="item-title">Mitwirken</span>
 			</a>
     </li>					<li class="nav-level-1">
 	<a href="#_support">
-		<span class="item-number">12</span>
+		<span class="item-number">13</span>
 		<span class="item-title">Support</span>
 			</a>
     </li>			</ul>

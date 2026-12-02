@@ -650,13 +650,18 @@ class TransactionService
             );
         }
 
+        $gdprModeEnabled = $settings->isGdprModeEnabled();
+
         /*
          * For guest checkouts, the customer ID is set to null rather than an empty string.
          * This ensures consistency with TransactionPayload which also uses null for guests,
          * preventing the Portal from treating the difference as an update/change in customer details.
+         *
+         * In GDPR mode neither the customer ID nor the email address is sent here: they are only
+         * transmitted when the order is placed (see TransactionPayload).
          */
         $customerId = null;
-        if ($customer->getGuest() === false) {
+        if ($customer->getGuest() === false && !$gdprModeEnabled) {
             $customerId = $customer->getCustomerNumber();
         }
 
@@ -664,8 +669,8 @@ class TransactionService
         $homeUrl = $protocol . $_SERVER['HTTP_HOST'];
         $currency = $salesChannelContext->getCurrency()->getIsoCode();
 
-        $billingAddress = $this->buildAddress($salesChannelContext, $customer->getActiveBillingAddress());
-        $shippingAddress = $this->buildAddress($salesChannelContext, $customer->getActiveShippingAddress());
+        $billingAddress = $this->buildPreConfirmAddress($salesChannelContext, $customer->getActiveBillingAddress(), $gdprModeEnabled);
+        $shippingAddress = $this->buildPreConfirmAddress($salesChannelContext, $customer->getActiveShippingAddress(), $gdprModeEnabled);
 
         $language = $this->localeCodeProvider->getLocaleCodeFromContext($salesChannelContext->getContext());
 
@@ -678,10 +683,13 @@ class TransactionService
             ->setSpaceViewId($settings->getSpaceViewId())
             ->setAutoConfirmationEnabled(false)
             ->setChargeRetryEnabled(false)
-            ->setCustomerEmailAddress($customer->getEmail())
             ->setCustomerId($customerId)
             ->setSuccessUrl($homeUrl . '?success')
             ->setFailedUrl($homeUrl . '?fail');
+
+        if (!$gdprModeEnabled) {
+            $transactionPayload->setCustomerEmailAddress($customer->getEmail());
+        }
 
         if ($this->isSubscription($salesChannelContext)) {
             $transactionPayload->setTokenizationMode(TokenizationMode::FORCE_CREATION);
@@ -729,8 +737,9 @@ class TransactionService
 
         $pendingTransaction->setCurrency($currency);
         $pendingTransaction->setLanguage($language);
-        $billingAddress = $this->buildAddress($salesChannelContext, $salesChannelContext->getCustomer()->getActiveBillingAddress());
-        $shippingAddress = $this->buildAddress($salesChannelContext, $salesChannelContext->getCustomer()->getActiveShippingAddress());
+        $gdprModeEnabled = $settings->isGdprModeEnabled();
+        $billingAddress = $this->buildPreConfirmAddress($salesChannelContext, $salesChannelContext->getCustomer()->getActiveBillingAddress(), $gdprModeEnabled);
+        $shippingAddress = $this->buildPreConfirmAddress($salesChannelContext, $salesChannelContext->getCustomer()->getActiveShippingAddress(), $gdprModeEnabled);
 
         $pendingTransaction->setBillingAddress($billingAddress);
         $pendingTransaction->setShippingAddress($shippingAddress);
@@ -766,17 +775,25 @@ class TransactionService
         $customer = $salesChannelContext->getCustomer();
         $billingAddress = $customer?->getActiveBillingAddress();
         $shippingAddress = $customer?->getActiveShippingAddress();
+        $gdprModeEnabled = $this->isGdprModeEnabled($salesChannelContext);
 
         $parts = [
             (string) $salesChannelContext->getCurrency()->getIsoCode(),
             (string) $this->localeCodeProvider->getLocaleCodeFromContext($salesChannelContext->getContext()),
             $billingAddress === null
                 ? 'no-billing-address'
-                : $this->serializeForFingerprint($this->buildAddress($salesChannelContext, $billingAddress)),
+                : $this->serializeForFingerprint($this->buildPreConfirmAddress($salesChannelContext, $billingAddress, $gdprModeEnabled)),
             $shippingAddress === null
                 ? 'no-shipping-address'
-                : $this->serializeForFingerprint($this->buildAddress($salesChannelContext, $shippingAddress)),
+                : $this->serializeForFingerprint($this->buildPreConfirmAddress($salesChannelContext, $shippingAddress, $gdprModeEnabled)),
         ];
+
+        // Toggling GDPR mode changes what is sent, so it must change the fingerprint as well. The
+        // marker is only added when the mode is on, so fingerprints of installations that keep it
+        // off stay identical to previous versions and the update does not trigger a needless call.
+        if ($gdprModeEnabled) {
+            \array_unshift($parts, 'gdpr-on');
+        }
 
         // updateTempTransaction() only transmits line items when it has some, so an empty list must
         // not invalidate the fingerprint - carry over the previous line item hash instead.
@@ -1017,6 +1034,85 @@ class TransactionService
         $lineItem->setType(LineItemType::PRODUCT);
 
         return $lineItem;
+    }
+
+    /**
+     * Whether GDPR mode is enabled for the sales channel of the given context.
+     *
+     * @param SalesChannelContext $salesChannelContext
+     * @return bool
+     */
+    public function isGdprModeEnabled(SalesChannelContext $salesChannelContext): bool
+    {
+        return $this->settingsService
+            ->getSettings($salesChannelContext->getSalesChannel()->getId())
+            ->isGdprModeEnabled();
+    }
+
+    /**
+     * Whether a transaction carries customer data that GDPR mode must not send before the order is
+     * placed.
+     *
+     * Used to refuse reusing a pending transaction that was created while GDPR mode was still off
+     * (or by an older plugin version): updating it would leave its email address and customer ID
+     * in place, because the pending update cannot unset them.
+     *
+     * @param Transaction $transaction
+     * @return bool
+     */
+    public function carriesCustomerData(Transaction $transaction): bool
+    {
+        if (!empty($transaction->getCustomerEmailAddress()) || !empty($transaction->getCustomerId())) {
+            return true;
+        }
+
+        foreach ([$transaction->getBillingAddress(), $transaction->getShippingAddress()] as $address) {
+            if ($address === null) {
+                continue;
+            }
+            if (
+                !empty($address->getGivenName())
+                || !empty($address->getFamilyName())
+                || !empty($address->getStreet())
+                || !empty($address->getEmailAddress())
+                || !empty($address->getPhoneNumber())
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Builds the address sent with the pending transaction, i.e. before the order is placed.
+     *
+     * With GDPR mode off this is the full address, unchanged from previous versions. With GDPR mode
+     * on only the country is sent: the portal needs it to decide which payment methods are
+     * available, and it does not identify the customer. Name, street, postcode, city, phone, email,
+     * company, date of birth, salutation and gender are sent only when the order is placed.
+     *
+     * @param SalesChannelContext $salesChannelContext
+     * @param \Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity $addressEntity
+     * @param bool $gdprModeEnabled
+     * @return AddressCreate
+     */
+    private function buildPreConfirmAddress(
+        SalesChannelContext $salesChannelContext,
+        \Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity $addressEntity,
+        bool $gdprModeEnabled
+    ): AddressCreate {
+        if (!$gdprModeEnabled) {
+            return $this->buildAddress($salesChannelContext, $addressEntity);
+        }
+
+        $address = new AddressCreate();
+        $countryIso = $addressEntity->getCountry()?->getIso();
+        if (!empty($countryIso)) {
+            $address->setCountry($countryIso);
+        }
+
+        return $address;
     }
 
     /**

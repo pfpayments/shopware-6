@@ -50,6 +50,9 @@ Component.register('postfinancecheckout-settings', {
             configStorefrontWebhooksUpdateEnabledDefaultValue: true,
             configStorefrontPaymentsUpdateEnabledDefaultValue: true,
             configKeepFailedPaymentsOrderOpenDefaultValue: false,
+            // Only a fallback: the plugin writes the actual value on install / update
+            // (see SettingsService::GDPR_MODE_DEFAULT_FOR_NEW_INSTALLATIONS).
+            configGdprModeEnabledDefaultValue: false,
 
             ...constants
         };
@@ -105,6 +108,10 @@ Component.register('postfinancecheckout-settings', {
 
                     if (!(this.CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN in this.config)) {
                         this.config[this.CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN] = this.configKeepFailedPaymentsOrderOpenDefaultValue;
+                    }
+
+                    if (!(this.CONFIG_GDPR_MODE_ENABLED in this.config)) {
+                        this.config[this.CONFIG_GDPR_MODE_ENABLED] = this.configGdprModeEnabledDefaultValue;
                     }
 
                 } else {

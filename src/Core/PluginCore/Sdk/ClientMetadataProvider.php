@@ -34,7 +34,7 @@ class ClientMetadataProvider implements ClientMetadataProviderInterface
             $this->metadata = new ClientMetadata(
                 shopSystem: 'shopware',
                 shopSystemVersion: $this->shopwareVersion,
-                pluginVersion: '7.5.0',
+                pluginVersion: '7.5.1',
             );
         }
         return $this->metadata;

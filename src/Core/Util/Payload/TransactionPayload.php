@@ -351,13 +351,50 @@ class TransactionPayload extends AbstractPayload
 
     /**
      * Determine if a line item should be skipped.
+     *
+     * Promotions are added separately by processDiscounts() and a customized product is replaced
+     * by the line items of its own subtree, so both containers are left out here.
      */
     protected function shouldSkipLineItem($shopLineItem): bool
     {
-        return in_array($shopLineItem->getType(), [
+        if (in_array($shopLineItem->getType(), [
             CustomProductsLineItemTypes::LINE_ITEM_TYPE_CUSTOMIZED_PRODUCTS,
             'promotion'
-        ]);
+        ], true)) {
+            return true;
+        }
+
+        return $shopLineItem->getParentId() !== null
+            && !$this->belongsToCustomizedProduct($shopLineItem);
+    }
+
+    /**
+     * Check if a child line item belongs to a customized product.
+     *
+     * Shopware's order total only counts root line items: a child line item breaks down the amount
+     * its parent already carries, so sending both the parent and the child counts that amount
+     * twice. Child items are therefore skipped, with the customized product as the only exception
+     * - its container is left out of the payload and the whole subtree below it takes its place.
+     */
+    protected function belongsToCustomizedProduct($shopLineItem): bool
+    {
+        $orderLineItems = $this->order->getLineItems();
+        $parentId = $shopLineItem->getParentId();
+
+        while ($orderLineItems !== null && $parentId !== null) {
+            $parent = $orderLineItems->get($parentId);
+            if ($parent === null) {
+                return false;
+            }
+
+            if ($parent->getType() === CustomProductsLineItemTypes::LINE_ITEM_TYPE_CUSTOMIZED_PRODUCTS) {
+                return true;
+            }
+
+            $parentId = $parent->getParentId();
+        }
+
+        return false;
     }
 
     /**

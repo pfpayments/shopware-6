@@ -105,7 +105,10 @@ class TransactionManagementService
                     $transactionId,
                     (string) $salesChannelContext->getSalesChannel()->getId()
                 );
-                if ($pendingTransaction->getState() === TransactionState::PENDING) {
+                if (
+                    $pendingTransaction->getState() === TransactionState::PENDING
+                    && !$this->mustNotReuseUnderGdprMode($settings, $pendingTransaction)
+                ) {
                     return [$transactionId, $pendingTransaction];
                 }
             } catch (\Exception $e) {
@@ -117,6 +120,22 @@ class TransactionManagementService
         $this->storeTransactionIdInContext($salesChannelContext, $transactionId);
 
         return [$transactionId, null];
+    }
+
+    /**
+     * In GDPR mode, a stored pending transaction that already carries customer data is not reused.
+     *
+     * Such a transaction was created while GDPR mode was off, or by an earlier plugin version. A
+     * pending update can replace its addresses but cannot unset its email address or customer ID,
+     * so it is abandoned and a new transaction without customer data is created instead.
+     *
+     * @param mixed $settings
+     * @param Transaction $transaction
+     * @return bool
+     */
+    private function mustNotReuseUnderGdprMode($settings, Transaction $transaction): bool
+    {
+        return $settings->isGdprModeEnabled() && $this->transactionService->carriesCustomerData($transaction);
     }
 
     /**

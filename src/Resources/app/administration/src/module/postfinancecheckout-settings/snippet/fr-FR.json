@@ -66,6 +66,10 @@
 		  "label": "Garder la commande ouverte en cas de paiement échoué",
 		  "tooltipText": "Si ce paramètre est activé, la commande sera gardée ouverte en cas d'échec de paiement."
 		},
+		"gdprModeEnabled": {
+			"label": "Mode RGPD",
+			"tooltipText": "Lorsqu'il est activé, les données client ne sont pas transmises à la plateforme PostFinance Checkout lors de la récupération des moyens de paiement disponibles. Elles ne sont envoyées qu'au moment où la commande est passée. Par conséquent, la boutique peut afficher des moyens de paiement que le client ne peut pas sélectionner, car ils ne sont pas disponibles pour ce client sur la plateforme PostFinance Checkout."
+		},
 		  "integration": {
 			"label": "Integration",
 			"options": {

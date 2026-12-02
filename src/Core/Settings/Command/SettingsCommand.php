@@ -31,6 +31,7 @@ class SettingsCommand extends Command {
 		SettingsService::CONFIG_INTEGRATION,
 		SettingsService::CONFIG_LINE_ITEM_CONSISTENCY_ENABLED,
 		SettingsService::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN,
+		SettingsService::CONFIG_GDPR_MODE_ENABLED,
 		SettingsService::CONFIG_STOREFRONT_INVOICE_DOWNLOAD_ENABLED,
 		SettingsService::CONFIG_SPACE_VIEW_ID,
 		SettingsService::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED,
@@ -45,6 +46,7 @@ class SettingsCommand extends Command {
 		SettingsService::CONFIG_EMAIL_ENABLED,
 		SettingsService::CONFIG_LINE_ITEM_CONSISTENCY_ENABLED,
 		SettingsService::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN,
+		SettingsService::CONFIG_GDPR_MODE_ENABLED,
 		SettingsService::CONFIG_STOREFRONT_INVOICE_DOWNLOAD_ENABLED,
 		SettingsService::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED,
 		SettingsService::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED,
@@ -154,6 +156,13 @@ class SettingsCommand extends Command {
 				 SettingsService::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN,
 				 // Keeping a failed payment's order open is off by default, as in the administration UI.
 				 false
+			 )
+			 ->addOption(
+				 SettingsService::CONFIG_GDPR_MODE_ENABLED,
+				 SettingsService::CONFIG_GDPR_MODE_ENABLED,
+				 InputOption::VALUE_OPTIONAL,
+				 SettingsService::CONFIG_GDPR_MODE_ENABLED,
+				 SettingsService::GDPR_MODE_DEFAULT_FOR_NEW_INSTALLATIONS
 			 )
 			 ->addOption(
 				 SettingsService::CONFIG_STOREFRONT_INVOICE_DOWNLOAD_ENABLED,

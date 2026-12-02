@@ -66,6 +66,10 @@
 		  "label": "Bestellung bei fehlgeschlagener Zahlung offen halten",
 		  "tooltipText": "Wenn diese Einstellung aktiviert ist, bleibt die Bestellung auch bei fehlgeschlagenen Zahlungen offen."
 		},
+		"gdprModeEnabled": {
+			"label": "DSGVO-Modus",
+			"tooltipText": "Wenn aktiviert, werden beim Abrufen der verfügbaren Zahlungsarten keine Kundendaten an die PostFinance Checkout-Plattform übermittelt. Sie werden erst beim Aufgeben der Bestellung gesendet. Dadurch kann der Shop Zahlungsarten anzeigen, die der Kunde nicht auswählen kann, weil sie für diesen Kunden auf der PostFinance Checkout-Plattform nicht verfügbar sind."
+		},
 		"integration": {
 		  "label": "Integration",
 		  "options": {
