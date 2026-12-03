@@ -43,7 +43,7 @@ class SettingsCommand extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		$output->writeln('Set PostFinanceCheckoutPayment settings...');
-		$this->settingsService->updateSettings([
+		$settings = [
 			SettingsService::CONFIG_APPLICATION_KEY                     => $input->getOption(SettingsService::CONFIG_APPLICATION_KEY),
 			SettingsService::CONFIG_EMAIL_ENABLED                       => $input->getOption(SettingsService::CONFIG_EMAIL_ENABLED),
 			SettingsService::CONFIG_INTEGRATION                         => $input->getOption(SettingsService::CONFIG_INTEGRATION),
@@ -54,7 +54,19 @@ class SettingsCommand extends Command {
 			SettingsService::CONFIG_USER_ID                             => $input->getOption(SettingsService::CONFIG_USER_ID),
 			SettingsService::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED  => $input->getOption(SettingsService::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED),
 			SettingsService::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED  => $input->getOption(SettingsService::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED),
-		]);
+		];
+
+		// GDPR mode is only written when passed explicitly. Unlike the options above it must not
+		// fall back to a default on every run, or re-running the command would silently switch off
+		// a GDPR mode the merchant enabled.
+		if ($input->hasParameterOption('--' . SettingsService::CONFIG_GDPR_MODE_ENABLED)) {
+			$settings[SettingsService::CONFIG_GDPR_MODE_ENABLED] = filter_var(
+				$input->getOption(SettingsService::CONFIG_GDPR_MODE_ENABLED),
+				FILTER_VALIDATE_BOOLEAN
+			);
+		}
+
+		$this->settingsService->updateSettings($settings);
 		return Command::SUCCESS;
 	}
 
@@ -130,6 +142,13 @@ class SettingsCommand extends Command {
 				InputOption::VALUE_OPTIONAL,
 				SettingsService::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED,
 				true
+			)
+			->addOption(
+				SettingsService::CONFIG_GDPR_MODE_ENABLED,
+				null,
+				InputOption::VALUE_OPTIONAL,
+				SettingsService::CONFIG_GDPR_MODE_ENABLED,
+				SettingsService::GDPR_MODE_DEFAULT_FOR_NEW_INSTALLATIONS
 			);
 	}
 }

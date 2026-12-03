@@ -23,7 +23,7 @@
 		</a>
 	</li>
 	<li>
-		<a href="https://github.com/pfpayments/shopware-6/releases/tag/6.3.0">
+		<a href="https://github.com/pfpayments/shopware-6/releases/tag/6.3.1">
 			Source
 		</a>
 	</li>
@@ -522,15 +522,51 @@ Please note that if you do not use the Space View Id; this option should stay em
 </div>
 </div>
 </li>
+<li>
+<p><strong>GDPR Mode</strong>: When enabled, no personal customer data is sent to PostFinance Checkout before the order is placed. See <a href="#_gdpr_mode">GDPR Mode</a> for details.</p>
+</li>
 </ol>
 </div>
 </li>
 </ol>
 </div>					</div>
+</div>	<div class="chapter" id="_gdpr_mode">
+	<div class="chapter-title">
+		<h1>
+			<span class="title-number">8</span>GDPR Mode					</h1>
+	</div>
+	<div class="chapter-body">
+					<div class="paragraph">
+<p>By default, as soon as a customer reaches the checkout confirmation page, the plugin sends the customer&#8217;s personal data to PostFinance Checkout (name, email address, phone number, date of birth, gender and billing address), so that the payment methods available to that customer can be determined.</p>
+</div><div class="paragraph">
+<p>If you enable <strong>GDPR Mode</strong> in the plugin configuration (<strong>Settings</strong> → <strong>Extensions</strong> → <strong>PostFinance Checkout</strong> → <strong>Options</strong>), this personal data is withheld until the customer actually places the order. Before that point, PostFinance Checkout only receives the cart contents, currency and the billing country (needed to determine which payment methods are available for that country). The customer&#8217;s full name, email address, phone number, date of birth, gender, company and street address/postal code/city are sent only once, at the moment the order is placed.</p>
+</div><div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+GDPR Mode is disabled by default, and existing installations keep their current behaviour after an update. The setting can be enabled globally or independently for each sales channel.
+</td>
+</tr>
+</table>
+</div><div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Some payment methods (for example invoice-based or risk-scored methods) may require customer data earlier to accept a transaction. With GDPR Mode enabled, such a method may still be offered in the checkout but could be rejected only at the final step, once PostFinance Checkout actually receives the required data. In that case the customer sees a regular payment error and can retry or choose a different payment method. Methods that need the customer&#8217;s name, address or company name to be shown at all may not be offered while GDPR Mode is enabled.
+</td>
+</tr>
+</table>
+</div>					</div>
 </div>	<div class="chapter" id="_transaction_state_graph">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">8</span>Transaction State graph					</h1>
+			<span class="title-number">9</span>Transaction State graph					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -542,7 +578,7 @@ can be found in the <a href="https://checkout.postfinance.ch/en-us/doc/payment/t
 </div>							<div class="section" id="_state_mapping_of_shopware_orders">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">8.1</span>State mapping of Shopware orders					</h2>
+			<span class="title-number">9.1</span>State mapping of Shopware orders					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -550,7 +586,7 @@ can be found in the <a href="https://checkout.postfinance.ch/en-us/doc/payment/t
 </div>							<div class="section" id="_general_remarks_regarding_order_statuses">
 	<div class="section-title">
 		<h3>
-			<span class="title-number">8.1.1</span>General remarks regarding order statuses					</h3>
+			<span class="title-number">9.1.1</span>General remarks regarding order statuses					</h3>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -560,7 +596,7 @@ can be found in the <a href="https://checkout.postfinance.ch/en-us/doc/payment/t
 </div>					<div class="section" id="_state_mapping_of_shopware_payment_status">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">8.2</span>State mapping of Shopware payment status					</h2>
+			<span class="title-number">9.2</span>State mapping of Shopware payment status					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -587,7 +623,7 @@ can be found in the <a href="https://checkout.postfinance.ch/en-us/doc/payment/t
 </div>							<div class="section" id="_general_remarks_regarding_payment_statuses">
 	<div class="section-title">
 		<h3>
-			<span class="title-number">8.2.1</span>General remarks regarding payment statuses					</h3>
+			<span class="title-number">9.2.1</span>General remarks regarding payment statuses					</h3>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -597,7 +633,7 @@ can be found in the <a href="https://checkout.postfinance.ch/en-us/doc/payment/t
 </div>					<div class="section" id="_state_mapping_of_shopware_delivery_status">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">8.3</span>State mapping of Shopware delivery status					</h2>
+			<span class="title-number">9.3</span>State mapping of Shopware delivery status					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -623,7 +659,7 @@ can be found in the <a href="https://checkout.postfinance.ch/en-us/doc/payment/t
 </div>	<div class="chapter" id="_transaction_management">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">9</span>Transaction management					</h1>
+			<span class="title-number">10</span>Transaction management					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -633,7 +669,7 @@ Shopware. However, there are some limitations (see below).</p>
 </div>							<div class="section" id="_complete_capture_an_order">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.1</span>Complete (capture) an order					</h2>
+			<span class="title-number">10.1</span>Complete (capture) an order					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -667,7 +703,7 @@ the fulfill state is reached. Initially the transaction will be in the <code>Aut
 </div>					<div class="section" id="_void_a_transaction">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.2</span>Void a transaction					</h2>
+			<span class="title-number">10.2</span>Void a transaction					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -691,7 +727,7 @@ You can only void transactions that are not yet completed.
 </div>					<div class="section" id="_refund_of_a_transaction">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.3</span>Refund of a transaction					</h2>
+			<span class="title-number">10.3</span>Refund of a transaction					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -718,7 +754,7 @@ It can take some time until you see the refund in Shopware. Refunds will only be
 </div>					<div class="section" id="_on_hold_orders">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.4</span>On hold orders					</h2>
+			<span class="title-number">10.4</span>On hold orders					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -742,7 +778,7 @@ within the defined time frame, PostFinance Checkout will generate a manual task 
 </div>					<div class="section" id="_limitations_of_the_synchronization_between_whitelabelname_and_shopware">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.5</span>Limitations of the synchronization between PostFinance Checkout and Shopware					</h2>
+			<span class="title-number">10.5</span>Limitations of the synchronization between PostFinance Checkout and Shopware					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -758,7 +794,7 @@ your Shopware backend.</p>
 </div>					<div class="section" id="_tokenization">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.6</span>Tokenization					</h2>
+			<span class="title-number">10.6</span>Tokenization					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -779,7 +815,7 @@ Tokenization is not available for guest checkouts.
 </div>					<div class="section" id="_key_features">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.7</span>Key Features					</h2>
+			<span class="title-number">10.7</span>Key Features					</h2>
 	</div>
 	<div class="section-body">
 					<div class="ulist">
@@ -801,7 +837,7 @@ Tokenization is not available for guest checkouts.
 </div>					<div class="section" id="_troubleshooting">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.8</span>Troubleshooting					</h2>
+			<span class="title-number">10.8</span>Troubleshooting					</h2>
 	</div>
 	<div class="section-body">
 					<div class="ulist">
@@ -832,7 +868,7 @@ Tokenization is not available for guest checkouts.
 </div>					<div class="section" id="_faqs">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.9</span>FAQs					</h2>
+			<span class="title-number">10.9</span>FAQs					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -864,7 +900,7 @@ Tokenization is not available for guest checkouts.
 </div>	<div class="chapter" id="_changelog">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">10</span>Changelog					</h1>
+			<span class="title-number">11</span>Changelog					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -873,7 +909,7 @@ Tokenization is not available for guest checkouts.
 </div>	<div class="chapter" id="_contributing">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">11</span>Contributing					</h1>
+			<span class="title-number">12</span>Contributing					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -884,7 +920,7 @@ Tokenization is not available for guest checkouts.
 </div>	<div class="chapter" id="_support">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">12</span>Support					</h1>
+			<span class="title-number">13</span>Support					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -974,106 +1010,111 @@ Tokenization is not available for guest checkouts.
 		<span class="item-title">Shop Startup Guide</span>
 			</a>
     </li>					<li class="nav-level-1">
-	<a href="#_transaction_state_graph">
+	<a href="#_gdpr_mode">
 		<span class="item-number">8</span>
+		<span class="item-title">GDPR Mode</span>
+			</a>
+    </li>					<li class="nav-level-1">
+	<a href="#_transaction_state_graph">
+		<span class="item-number">9</span>
 		<span class="item-title">Transaction State graph</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-2">
 	<a href="#_state_mapping_of_shopware_orders">
-		<span class="item-number">8.1</span>
+		<span class="item-number">9.1</span>
 		<span class="item-title">State mapping of Shopware orders</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-3">
 	<a href="#_general_remarks_regarding_order_statuses">
-		<span class="item-number">8.1.1</span>
+		<span class="item-number">9.1.1</span>
 		<span class="item-title">General remarks regarding order statuses</span>
 			</a>
     </li>    		    	</ul>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_state_mapping_of_shopware_payment_status">
-		<span class="item-number">8.2</span>
+		<span class="item-number">9.2</span>
 		<span class="item-title">State mapping of Shopware payment status</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-3">
 	<a href="#_general_remarks_regarding_payment_statuses">
-		<span class="item-number">8.2.1</span>
+		<span class="item-number">9.2.1</span>
 		<span class="item-title">General remarks regarding payment statuses</span>
 			</a>
     </li>    		    	</ul>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_state_mapping_of_shopware_delivery_status">
-		<span class="item-number">8.3</span>
+		<span class="item-number">9.3</span>
 		<span class="item-title">State mapping of Shopware delivery status</span>
 			</a>
     </li>    		    	</ul>
     </li>					<li class="nav-level-1">
 	<a href="#_transaction_management">
-		<span class="item-number">9</span>
+		<span class="item-number">10</span>
 		<span class="item-title">Transaction management</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-2">
 	<a href="#_complete_capture_an_order">
-		<span class="item-number">9.1</span>
+		<span class="item-number">10.1</span>
 		<span class="item-title">Complete (capture) an order</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_void_a_transaction">
-		<span class="item-number">9.2</span>
+		<span class="item-number">10.2</span>
 		<span class="item-title">Void a transaction</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_refund_of_a_transaction">
-		<span class="item-number">9.3</span>
+		<span class="item-number">10.3</span>
 		<span class="item-title">Refund of a transaction</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_on_hold_orders">
-		<span class="item-number">9.4</span>
+		<span class="item-number">10.4</span>
 		<span class="item-title">On hold orders</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_limitations_of_the_synchronization_between_whitelabelname_and_shopware">
-		<span class="item-number">9.5</span>
+		<span class="item-number">10.5</span>
 		<span class="item-title">Limitations of the synchronization between PostFinance Checkout and Shopware</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_tokenization">
-		<span class="item-number">9.6</span>
+		<span class="item-number">10.6</span>
 		<span class="item-title">Tokenization</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_key_features">
-		<span class="item-number">9.7</span>
+		<span class="item-number">10.7</span>
 		<span class="item-title">Key Features</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_troubleshooting">
-		<span class="item-number">9.8</span>
+		<span class="item-number">10.8</span>
 		<span class="item-title">Troubleshooting</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_faqs">
-		<span class="item-number">9.9</span>
+		<span class="item-number">10.9</span>
 		<span class="item-title">FAQs</span>
 			</a>
     </li>    		    	</ul>
     </li>					<li class="nav-level-1">
 	<a href="#_changelog">
-		<span class="item-number">10</span>
+		<span class="item-number">11</span>
 		<span class="item-title">Changelog</span>
 			</a>
     </li>					<li class="nav-level-1">
 	<a href="#_contributing">
-		<span class="item-number">11</span>
+		<span class="item-number">12</span>
 		<span class="item-title">Contributing</span>
 			</a>
     </li>					<li class="nav-level-1">
 	<a href="#_support">
-		<span class="item-number">12</span>
+		<span class="item-number">13</span>
 		<span class="item-title">Support</span>
 			</a>
     </li>			</ul>

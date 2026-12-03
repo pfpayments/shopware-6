@@ -28,6 +28,16 @@ class SettingsService {
 	public const CONFIG_USER_ID                             = 'userId';
 	public const CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED  = 'storefrontWebhooksUpdateEnabled';
 	public const CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED  = 'storefrontPaymentsUpdateEnabled';
+	public const CONFIG_GDPR_MODE_ENABLED                   = 'gdprModeEnabled';
+
+	/**
+	 * GDPR mode value written on a fresh installation.
+	 *
+	 * The default for new installations is still an open product decision, so it lives in one place
+	 * and can be flipped late. Existing installations are not affected by it: the update routine
+	 * always writes "disabled" for them, so their behaviour does not change after an update.
+	 */
+	public const GDPR_MODE_DEFAULT_FOR_NEW_INSTALLATIONS = false;
 
 	/**
 	 * List of config properties whose values allowed to be empty without triggering a warning in logger.
@@ -51,7 +61,8 @@ class SettingsService {
 
 		// Advanced Options
 		self::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED,
-		self::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED
+		self::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED,
+		self::CONFIG_GDPR_MODE_ENABLED
 	];
 
 	/**

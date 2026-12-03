@@ -6,13 +6,16 @@ use Shopware\Core\{
 	Framework\Plugin,
 	Framework\Plugin\Context\ActivateContext,
 	Framework\Plugin\Context\DeactivateContext,
+	Framework\Plugin\Context\InstallContext,
 	Framework\Plugin\Context\UninstallContext,
 	Framework\Plugin\Context\UpdateContext
 };
 use PostFinanceCheckoutPayment\Core\{
 	Api\WebHooks\Service\WebHooksService,
+	Settings\Service\SettingsService,
 	Util\Traits\PostFinanceCheckoutPaymentPluginTrait
 };
+use Shopware\Core\System\SystemConfig\SystemConfigService;
 
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Loader\DelegatingLoader;
@@ -45,6 +48,32 @@ class PostFinanceCheckoutPayment extends Plugin {
 	private const POSTFINANCECHECKOUT_SALES_CHANNEL_PRIVILEGE_RUN_CREATE = 'postfinancecheckout_sales_channel_run:create';
 	private const POSTFINANCECHECKOUT_SALES_CHANNEL_PRIVILEGE_RUN_DELETE = 'postfinancecheckout_sales_channel_run:delete';
 	private const POSTFINANCECHECKOUT_SALES_CHANNEL_PRIVILEGE_RUN_LOG_READ = 'postfinancecheckout_sales_channel_run_log:read';
+
+	/**
+	 * @param \Shopware\Core\Framework\Plugin\Context\InstallContext $installContext
+	 * @return void
+	 */
+	public function install(InstallContext $installContext): void
+	{
+		parent::install($installContext);
+
+		// A fresh installation gets the GDPR mode default chosen for new installations.
+		$this->initialiseGdprModeSetting(SettingsService::GDPR_MODE_DEFAULT_FOR_NEW_INSTALLATIONS);
+	}
+
+	/**
+	 * @param \Shopware\Core\Framework\Plugin\Context\UpdateContext $updateContext
+	 * @return void
+	 */
+	public function update(UpdateContext $updateContext): void
+	{
+		parent::update($updateContext);
+
+		// Existing installations keep their current behaviour: GDPR mode is written as disabled
+		// and the merchant has to enable it actively. Only writes when no value is stored yet, so
+		// a merchant's choice survives later updates.
+		$this->initialiseGdprModeSetting(false);
+	}
 
 	/**
 	 * @param \Shopware\Core\Framework\Plugin\Context\UninstallContext $uninstallContext
@@ -128,6 +157,33 @@ class PostFinanceCheckoutPayment extends Plugin {
     /**
      * {@inheritdoc}
      */
+    /**
+     * Writes the global GDPR mode value unless one is stored already.
+     *
+     * The value is written explicitly instead of relying on a code default, so the stored setting
+     * is what the administration shows and what the storefront uses, regardless of the default
+     * that later versions may pick for new installations.
+     *
+     * @param bool $value
+     * @return void
+     */
+    private function initialiseGdprModeSetting(bool $value): void
+    {
+        if (!$this->container->has(SystemConfigService::class)) {
+            return;
+        }
+
+        /** @var SystemConfigService $systemConfigService */
+        $systemConfigService = $this->container->get(SystemConfigService::class);
+        $key = SettingsService::SYSTEM_CONFIG_DOMAIN . SettingsService::CONFIG_GDPR_MODE_ENABLED;
+
+        if ($systemConfigService->get($key) !== null) {
+            return;
+        }
+
+        $systemConfigService->set($key, $value);
+    }
+
     public function executeComposerCommands(): bool
     {
         // The plugin needs the SDK to be installed via composer.

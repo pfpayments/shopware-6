@@ -1,3 +1,6 @@
+# 6.3.1
+- Added GDPR mode which anonomizes transactions in the portal until payment is attempted
+
 # 6.3.0
 - Fixed compatibility issue with MySql 8.4 and certain foreign keys
 - - This contains a breaking change. It is vital that the migrations are run after updating the plugin. This can be done either via the Shopware extensions interface (click update) or via the command line (`console plugin:update`).

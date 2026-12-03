@@ -1,3 +1,6 @@
+# 6.3.1
+- DSGVO-Modus hinzugefügt, der Transaktionen im Portal anonymisiert, bis ein Zahlungsversuch unternommen wird.
+
 # 6.3.0
 - Kompatibilitätsproblem mit MySQL 8.4 und bestimmten Fremdschlüsseln behoben
 - - Dies beinhaltet eine kompatibilitätsbrechende Änderung. Es ist unbedingt erforderlich, dass die Migrationen nach der Aktualisierung des Plugins ausgeführt werden. Dies kann entweder über die Shopware-Erweiterungsoberfläche (auf „Aktualisieren“ klicken) oder über die Befehlszeile (`console plugin:update`) erfolgen.

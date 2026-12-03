@@ -88,6 +88,26 @@
 								</template>
 							</sw-inherit-wrapper>
 						{% endblock %}
+
+						{% block postfinancecheckout_settings_content_card_channel_config_credentials_card_container_settings_gdpr_mode_enabled %}
+							<sw-inherit-wrapper
+									v-model:value="actualConfigData[CONFIG_GDPR_MODE_ENABLED]"
+									:inheritedValue="selectedSalesChannelId == null ? null : allConfigs['null'][CONFIG_GDPR_MODE_ENABLED]"
+									:customInheritationCheckFunction="checkBoolFieldInheritance">
+								<template #content="props">
+									<sw-switch-field
+											:name="CONFIG_GDPR_MODE_ENABLED"
+											bordered
+											:mapInheritance="props"
+											:label="$tc('postfinancecheckout-settings.settingForm.options.gdprModeEnabled.label')"
+											:helpText="$tc('postfinancecheckout-settings.settingForm.options.gdprModeEnabled.tooltipText')"
+											:disabled="props.isInherited"
+											:value="props.currentValue"
+											@update:value="props.updateCurrentValue">
+									</sw-switch-field>
+								</template>
+							</sw-inherit-wrapper>
+						{% endblock %}
 					</div>
 				{% endblock %}
 			</sw-container>

@@ -537,7 +537,14 @@ class TransactionService
             try {
                 $transactionService = $settings->getApiClient()->getTransactionService();
                 $pendingTransaction = $transactionService->read($settings->getSpaceId(), $transactionId);
-                if ($pendingTransaction->getState() === TransactionState::PENDING) {
+                // In GDPR mode a stored transaction that already carries customer data (created
+                // while GDPR mode was off, or by an earlier plugin version) is not reused: a pending
+                // update can replace its billing address but cannot unset its email address or
+                // customer ID, so a new transaction without customer data is created instead.
+                if (
+                    $pendingTransaction->getState() === TransactionState::PENDING
+                    && !($settings->isGdprModeEnabled() && $this->carriesCustomerData($pendingTransaction))
+                ) {
                     return [(int) $transactionId, $pendingTransaction];
                 }
                 unset($_SESSION['transactionId']);
@@ -568,6 +575,83 @@ class TransactionService
             throw new \Exception('Space settings not configured');
         }
 
+        $customer = $salesChannelContext->getCustomer();
+        $gdprModeEnabled = $settings->isGdprModeEnabled();
+
+        // In GDPR mode only the country is sent before the order is placed. Name, email, phone,
+        // street, postcode, company, date of birth, salutation and gender follow with the confirm
+        // call (see TransactionPayload).
+        $billingAddress = $gdprModeEnabled
+            ? $this->buildGdprModeBillingAddress($salesChannelContext)
+            : $this->buildCreateBillingAddress($salesChannelContext);
+
+        $lineItems = [];
+        if ($event) {
+                if ($event instanceof CheckoutConfirmPageLoadedEvent) {
+                    $cartLineItems = $event->getPage()->getCart()->getLineItems()->getElements();
+                    foreach ($cartLineItems as $cartLineItem) {
+                        if ($cartLineItem->getType() === CustomProductsLineItemTypes::LINE_ITEM_TYPE_CUSTOMIZED_PRODUCTS) {
+                            continue;
+                        }
+                        $lineItems[] = $this->createTempLineItem($cartLineItem);
+                    }
+                } elseif ($event instanceof AccountEditOrderPageLoadedEvent) {
+                    $order = $event->getPage()->getOrder();
+                    foreach ($order->getLineItems() as $orderLineItem) {
+                        $lineItems[] = $this->createTempLineItem($orderLineItem);
+                    }
+                }
+        }
+
+        $customerId = "";
+        if ($customer->getGuest() === false && !$gdprModeEnabled) {
+            $customerId = $customer->getCustomerNumber();
+        }
+
+        $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://';
+        $homeUrl = $protocol . $_SERVER['HTTP_HOST'];
+        $currency = $salesChannelContext->getCurrency()->getIsoCode();
+        $language = $this->localeCodeProvider->getLocaleCodeFromContext($salesChannelContext->getContext());
+
+        $transactionPayload = (new TransactionCreate())
+            ->setBillingAddress($billingAddress)
+            ->setLineItems($lineItems)
+            ->setCurrency($currency)
+            ->setLanguage($language)
+            ->setSpaceViewId($settings->getSpaceViewId())
+            ->setAutoConfirmationEnabled(false)
+            ->setChargeRetryEnabled(false)
+            ->setSuccessUrl($homeUrl . '?success')
+            ->setFailedUrl($homeUrl . '?fail');
+
+        if (!$gdprModeEnabled) {
+            $transactionPayload
+                ->setCustomerEmailAddress($customer->getEmail())
+                ->setCustomerId($customerId);
+        }
+
+        $transactionService = $settings->getApiClient()->getTransactionService();
+        $transaction = $transactionService->create($settings->getSpaceId(), $transactionPayload);
+        $transactionId = (int) $transaction->getId();
+        $_SESSION['transactionId'] = $transactionId;
+
+        // The fingerprint is dropped rather than recalculated: it belonged to the previous
+        // transaction, and keeping it would let the next pass skip an update for a transaction the
+        // fingerprint was never calculated for.
+        $this->clearPendingTransactionFingerprint();
+
+        return $transactionId;
+    }
+
+    /**
+     * Builds the full billing address sent when the pending transaction is created with GDPR mode
+     * off. Unchanged from previous versions, only moved out of createTransaction().
+     *
+     * @param SalesChannelContext $salesChannelContext
+     * @return AddressCreate
+     */
+    private function buildCreateBillingAddress(SalesChannelContext $salesChannelContext): AddressCreate
+    {
         $customer = $salesChannelContext->getCustomer();
         $customerBillingAddress = $customer->getActiveBillingAddress();
 
@@ -630,58 +714,71 @@ class TransactionService
         $billingAddress->setGender(strtolower($customerAddressEntity->getSalutation()->getSalutationKey()) === 'mr' ? Gender::MALE : Gender::FEMALE);
         $billingAddress->setSalutation($salutation);
 
-        $lineItems = [];
-        if ($event) {
-                if ($event instanceof CheckoutConfirmPageLoadedEvent) {
-                    $cartLineItems = $event->getPage()->getCart()->getLineItems()->getElements();
-                    foreach ($cartLineItems as $cartLineItem) {
-                        if ($cartLineItem->getType() === CustomProductsLineItemTypes::LINE_ITEM_TYPE_CUSTOMIZED_PRODUCTS) {
-                            continue;
-                        }
-                        $lineItems[] = $this->createTempLineItem($cartLineItem);
-                    }
-                } elseif ($event instanceof AccountEditOrderPageLoadedEvent) {
-                    $order = $event->getPage()->getOrder();
-                    foreach ($order->getLineItems() as $orderLineItem) {
-                        $lineItems[] = $this->createTempLineItem($orderLineItem);
-                    }
-                }
+        return $billingAddress;
+    }
+
+    /**
+     * Builds the billing address sent before the order is placed with GDPR mode on: only the
+     * country. The portal needs it to decide which payment methods are available, and it does not
+     * identify the customer.
+     *
+     * @param SalesChannelContext $salesChannelContext
+     * @return AddressCreate
+     */
+    private function buildGdprModeBillingAddress(SalesChannelContext $salesChannelContext): AddressCreate
+    {
+        $billingAddress = new AddressCreate();
+
+        $countryIso = $salesChannelContext->getCustomer()?->getActiveBillingAddress()?->getCountry()?->getIso();
+        if (!empty($countryIso)) {
+            $billingAddress->setCountry($countryIso);
         }
 
-        $customerId = "";
-        if ($customer->getGuest() === false) {
-            $customerId = $customer->getCustomerNumber();
+        return $billingAddress;
+    }
+
+    /**
+     * Whether GDPR mode is enabled for the sales channel of the given context.
+     *
+     * @param SalesChannelContext $salesChannelContext
+     * @return bool
+     */
+    public function isGdprModeEnabled(SalesChannelContext $salesChannelContext): bool
+    {
+        return $this->settingsService
+            ->getSettings($salesChannelContext->getSalesChannel()->getId())
+            ->isGdprModeEnabled();
+    }
+
+    /**
+     * Whether a transaction carries customer data that GDPR mode must not send before the order is
+     * placed.
+     *
+     * @param Transaction $transaction
+     * @return bool
+     */
+    public function carriesCustomerData(Transaction $transaction): bool
+    {
+        if (!empty($transaction->getCustomerEmailAddress()) || !empty($transaction->getCustomerId())) {
+            return true;
         }
 
-        $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://';
-        $homeUrl = $protocol . $_SERVER['HTTP_HOST'];
-        $currency = $salesChannelContext->getCurrency()->getIsoCode();
-        $language = $this->localeCodeProvider->getLocaleCodeFromContext($salesChannelContext->getContext());
+        foreach ([$transaction->getBillingAddress(), $transaction->getShippingAddress()] as $address) {
+            if ($address === null) {
+                continue;
+            }
+            if (
+                !empty($address->getGivenName())
+                || !empty($address->getFamilyName())
+                || !empty($address->getStreet())
+                || !empty($address->getEmailAddress())
+                || !empty($address->getPhoneNumber())
+            ) {
+                return true;
+            }
+        }
 
-        $transactionPayload = (new TransactionCreate())
-            ->setBillingAddress($billingAddress)
-            ->setLineItems($lineItems)
-            ->setCurrency($currency)
-            ->setLanguage($language)
-            ->setSpaceViewId($settings->getSpaceViewId())
-            ->setAutoConfirmationEnabled(false)
-            ->setChargeRetryEnabled(false)
-            ->setCustomerEmailAddress($customer->getEmail())
-            ->setCustomerId($customerId)
-            ->setSuccessUrl($homeUrl . '?success')
-            ->setFailedUrl($homeUrl . '?fail');
-
-        $transactionService = $settings->getApiClient()->getTransactionService();
-        $transaction = $transactionService->create($settings->getSpaceId(), $transactionPayload);
-        $transactionId = (int) $transaction->getId();
-        $_SESSION['transactionId'] = $transactionId;
-
-        // The fingerprint is dropped rather than recalculated: it belonged to the previous
-        // transaction, and keeping it would let the next pass skip an update for a transaction the
-        // fingerprint was never calculated for.
-        $this->clearPendingTransactionFingerprint();
-
-        return $transactionId;
+        return false;
     }
 
     /**
@@ -707,7 +804,7 @@ class TransactionService
         }
         $pendingTransaction->setVersion($version);
 
-        $billingAddress = $this->buildTempBillingAddress($salesChannelContext);
+        $billingAddress = $this->buildTempBillingAddress($salesChannelContext, $settings->isGdprModeEnabled());
 
         $currency = $salesChannelContext->getCurrency()->getIsoCode();
         $language = $this->localeCodeProvider->getLocaleCodeFromContext($salesChannelContext->getContext());
@@ -726,11 +823,18 @@ class TransactionService
      * Shared with the fingerprinting below so the fingerprint is guaranteed to cover exactly the
      * address that would be sent.
      *
+     * With GDPR mode on only the country is sent, see buildGdprModeBillingAddress().
+     *
      * @param SalesChannelContext $salesChannelContext
+     * @param bool $gdprModeEnabled
      * @return AddressCreate
      */
-    private function buildTempBillingAddress(SalesChannelContext $salesChannelContext): AddressCreate
+    private function buildTempBillingAddress(SalesChannelContext $salesChannelContext, bool $gdprModeEnabled): AddressCreate
     {
+        if ($gdprModeEnabled) {
+            return $this->buildGdprModeBillingAddress($salesChannelContext);
+        }
+
         $customerBillingAddress = $salesChannelContext->getCustomer()->getActiveBillingAddress();
 
         $billingAddress = new AddressCreate();
@@ -764,14 +868,22 @@ class TransactionService
     public function buildTempTransactionFingerprint(SalesChannelContext $salesChannelContext): string
     {
         $customer = $salesChannelContext->getCustomer();
+        $gdprModeEnabled = $this->isGdprModeEnabled($salesChannelContext);
 
         $parts = [
             (string) $salesChannelContext->getCurrency()->getIsoCode(),
             (string) $this->localeCodeProvider->getLocaleCodeFromContext($salesChannelContext->getContext()),
             $customer === null || $customer->getActiveBillingAddress() === null
                 ? 'no-billing-address'
-                : $this->serializeForFingerprint($this->buildTempBillingAddress($salesChannelContext)),
+                : $this->serializeForFingerprint($this->buildTempBillingAddress($salesChannelContext, $gdprModeEnabled)),
         ];
+
+        // Toggling GDPR mode changes what is sent, so it must change the fingerprint as well. The
+        // marker is only added when the mode is on, so fingerprints of installations that keep it
+        // off stay identical to previous versions and the update does not trigger a needless call.
+        if ($gdprModeEnabled) {
+            \array_unshift($parts, 'gdpr-on');
+        }
 
         return \hash('sha256', \implode('|', $parts));
     }
