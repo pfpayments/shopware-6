@@ -28,6 +28,8 @@ class SettingsService {
 	public const CONFIG_USER_ID                             = 'userId';
 	public const CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED  = 'storefrontWebhooksUpdateEnabled';
 	public const CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED  = 'storefrontPaymentsUpdateEnabled';
+	public const CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN     = 'keepFailedPaymentsOrderOpen';
+
 	public const CONFIG_GDPR_MODE_ENABLED                   = 'gdprModeEnabled';
 
 	/**
@@ -62,6 +64,7 @@ class SettingsService {
 		// Advanced Options
 		self::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED,
 		self::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED,
+		self::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN,
 		self::CONFIG_GDPR_MODE_ENABLED
 	];
 

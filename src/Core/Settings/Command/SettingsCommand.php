@@ -54,6 +54,7 @@ class SettingsCommand extends Command {
 			SettingsService::CONFIG_USER_ID                             => $input->getOption(SettingsService::CONFIG_USER_ID),
 			SettingsService::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED  => $input->getOption(SettingsService::CONFIG_STOREFRONT_WEBHOOKS_UPDATE_ENABLED),
 			SettingsService::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED  => $input->getOption(SettingsService::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED),
+			SettingsService::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN     => $input->getOption(SettingsService::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN),
 		];
 
 		// GDPR mode is only written when passed explicitly. Unlike the options above it must not
@@ -142,6 +143,13 @@ class SettingsCommand extends Command {
 				InputOption::VALUE_OPTIONAL,
 				SettingsService::CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED,
 				true
+			)
+			->addOption(
+				SettingsService::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN,
+				SettingsService::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN,
+				InputOption::VALUE_OPTIONAL,
+				SettingsService::CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN,
+				false
 			)
 			->addOption(
 				SettingsService::CONFIG_GDPR_MODE_ENABLED,

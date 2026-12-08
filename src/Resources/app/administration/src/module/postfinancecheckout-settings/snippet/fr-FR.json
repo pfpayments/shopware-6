@@ -78,6 +78,10 @@
 			"label": "Cohérence des postes de ligne",
 			"tooltipText": "Si cette option est activée, les totaux des articles dans PostFinanceCheckoutPayment correspondront toujours au total de la commande Shopware."
 		  },
+		  "orderCloseEnabled": {
+			"label": "Garder la commande ouverte en cas de paiement échoué",
+			"tooltipText": "Si ce paramètre est activé, la commande sera gardée ouverte en cas d'échec de paiement."
+		  },
 		  "spaceViewId": {
 			"label": "Space View ID",
 			"tooltipText": "Space View ID"

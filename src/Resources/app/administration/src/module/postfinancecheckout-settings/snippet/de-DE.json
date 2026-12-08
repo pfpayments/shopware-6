@@ -78,6 +78,10 @@
 		  "label": "Konsistenz der Einzelposten",
 		  "tooltipText": "Wenn diese Option aktiviert ist, stimmen die Summen der Einzelposten in PostFinanceCheckoutPayment immer mit der Shopware-Bestellsumme überein."
 		},
+		"orderCloseEnabled": {
+		  "label": "Bestellung bei fehlgeschlagener Zahlung offen halten",
+		  "tooltipText": "Wenn diese Einstellung aktiviert ist, bleibt die Bestellung auch bei fehlgeschlagenen Zahlungen offen."
+		},
 		"spaceViewId": {
 		  "label": "Space View ID",
 		  "tooltipText": "Space View ID"

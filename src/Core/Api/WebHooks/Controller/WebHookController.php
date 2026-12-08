@@ -699,6 +699,21 @@ class WebHookController extends AbstractController {
 	{
 		$order = $this->getOrderEntity($orderId, $context);
 
+		// A failed payment only closes the order when the merchant has not opted into keeping it open.
+		$settings = $this->settingsService->getSettings($order->getSalesChannelId());
+		if (!$settings->isKeepFailedPaymentsOrderOpen()) {
+			try {
+				$this->orderService->orderStateTransition(
+					$order->getId(),
+					StateMachineTransitionActions::ACTION_CANCEL,
+					new ParameterBag(),
+					$context
+				);
+			} catch (\Exception $exception) {
+				$this->logger->info($exception->getMessage(), $exception->getTrace());
+			}
+		}
+
 		try {
 			/**
 			 * @var OrderDeliveryStateHandler $orderDeliveryStateHandler

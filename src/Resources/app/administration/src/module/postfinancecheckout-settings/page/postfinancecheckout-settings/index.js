@@ -47,6 +47,7 @@ Component.register('postfinancecheckout-settings', {
             configStorefrontInvoiceDownloadEnabledEnabledDefaultValue: true,
             configStorefrontWebhooksUpdateEnabledDefaultValue: true,
             configStorefrontPaymentsUpdateEnabledDefaultValue: true,
+            configKeepFailedPaymentsOrderOpenDefaultValue: false,
             // Only a fallback: the plugin writes the actual value on install / update
             // (see SettingsService::GDPR_MODE_DEFAULT_FOR_NEW_INSTALLATIONS).
             configGdprModeEnabledDefaultValue: false,
@@ -115,6 +116,10 @@ Component.register('postfinancecheckout-settings', {
                         this.config[this.CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED] = this.configStorefrontPaymentsUpdateEnabledDefaultValue;
                     }
 
+                    if (!(this.CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN in this.config)) {
+                        this.config[this.CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN] = this.configKeepFailedPaymentsOrderOpenDefaultValue;
+                    }
+
                     if (!(this.CONFIG_GDPR_MODE_ENABLED in this.config)) {
                         this.config[this.CONFIG_GDPR_MODE_ENABLED] = this.configGdprModeEnabledDefaultValue;
                     }
@@ -148,6 +153,10 @@ Component.register('postfinancecheckout-settings', {
 
                     if (!(this.CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED in this.config) || !(this.CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED in defaultConfig)) {
                         this.config[this.CONFIG_STOREFRONT_PAYMENTS_UPDATE_ENABLED] = this.configStorefrontPaymentsUpdateEnabledDefaultValue;
+                    }
+
+                    if (!(this.CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN in this.config) || !(this.CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN in defaultConfig)) {
+                        this.config[this.CONFIG_KEEP_FAILED_PAYMENTS_ORDER_OPEN] = this.configKeepFailedPaymentsOrderOpenDefaultValue;
                     }
                 }
 

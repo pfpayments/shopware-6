@@ -272,7 +272,12 @@ abstract class WebHookStrategyBase implements WebHookStrategyInterface {
 	{
 		if (is_null($this->orderEntity)) {
 			$criteria = (new Criteria([$orderId]))
-				->addAssociations(['deliveries', 'transactions']);
+				->addAssociations([
+					'deliveries',
+					'deliveries.stateMachineState',
+					'transactions',
+					'transactions.stateMachineState',
+				]);
 			$criteria->getAssociation('transactions')
 				->addSorting(new FieldSorting('createdAt', FieldSorting::ASCENDING));
 
@@ -379,6 +384,23 @@ abstract class WebHookStrategyBase implements WebHookStrategyInterface {
 	{
 		$order = $this->getOrderEntity($orderId, $context);
 
+		// A failed payment only closes the order when the merchant has not opted into keeping it open.
+		// With the order kept open, the delivery is only released from hold so it can be processed again.
+		$settings = $this->getSettingsBySalesChannel($order->getSalesChannelId());
+		$keepOrderOpen = $settings->isKeepFailedPaymentsOrderOpen();
+		if (!$keepOrderOpen) {
+			try {
+				$this->orderService->orderStateTransition(
+					$order->getId(),
+					StateMachineTransitionActions::ACTION_CANCEL,
+					new ParameterBag(),
+					$context
+				);
+			} catch (\Exception $exception) {
+				$this->logger->info($exception->getMessage(), $exception->getTrace());
+			}
+		}
+
 		try {
 
 			$orderDeliveryStateHandler = $this->container->get(OrderDeliveryStateHandler::class);
@@ -393,7 +415,9 @@ abstract class WebHookStrategyBase implements WebHookStrategyInterface {
 			}
 			$orderDeliveryId = $orderDelivery->getId();
 			$orderDeliveryStateHandler->unhold($orderDeliveryId, $context);
-			$orderDeliveryStateHandler->cancel($orderDeliveryId, $context);
+			if (!$keepOrderOpen) {
+				$orderDeliveryStateHandler->cancel($orderDeliveryId, $context);
+			}
 		} catch (\Exception $exception) {
 			$this->logger->info($exception->getMessage(), $exception->getTrace());
 		}

@@ -22,6 +22,10 @@
     },
     "paymentMethod": {
       "notAvailable": "Payment method is not currently available. Please choose another payment method."
+    },
+    "recreateCart": {
+      "orderAlreadyPaid": "The order could not be restored because it has already been paid.",
+      "paymentAuthorized": "The order could not be restored because its payment has already been authorized."
     }
   }
 }

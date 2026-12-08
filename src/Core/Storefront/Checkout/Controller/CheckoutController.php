@@ -15,6 +15,7 @@ use Shopware\Core\{
 	Checkout\Order\Aggregate\OrderLineItem\OrderLineItemCollection,
 	Checkout\Order\Aggregate\OrderLineItem\OrderLineItemEntity,
 	Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler,
+	Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates,
 	Checkout\Order\OrderEntity,
 	Checkout\Order\OrderDefinition,
 	Checkout\Order\SalesChannel\AbstractOrderRoute,
@@ -71,6 +72,33 @@ use PostFinanceCheckoutPayment\Core\{
 class CheckoutController extends StorefrontController {
 
 	public const ORDER_STATE_CANCEL = 'cancel';
+
+	/**
+	 * Portal transaction states in which no money has been taken from the customer, so the
+	 * abandoned order may be closed when the cart is recreated.
+	 */
+	public const CLOSABLE_TRANSACTION_STATES = [
+		TransactionState::PENDING,
+		TransactionState::FAILED,
+		TransactionState::DECLINE,
+		TransactionState::VOIDED,
+	];
+
+	/**
+	 * Portal transaction states in which the payment has been captured.
+	 */
+	private const PAID_TRANSACTION_STATES = [
+		TransactionState::COMPLETED,
+		TransactionState::FULFILL,
+	];
+
+	/**
+	 * Shopware order transaction states that mean the order has been paid.
+	 */
+	private const PAID_ORDER_TRANSACTION_STATES = [
+		OrderTransactionStates::STATE_PAID,
+		OrderTransactionStates::STATE_PARTIALLY_PAID,
+	];
 
 	/**
 	 * @var \Shopware\Core\System\StateMachine\StateMachineRegistry
@@ -359,6 +387,7 @@ class CheckoutController extends StorefrontController {
 		$criteria = (new Criteria([$orderId]))
 			->addAssociation('lineItems.cover')
 			->addAssociation('transactions.paymentMethod')
+			->addAssociation('transactions.stateMachineState')
 			->addAssociation('deliveries.shippingMethod');
 
 		$customer = $salesChannelContext->getCustomer();
@@ -384,6 +413,36 @@ class CheckoutController extends StorefrontController {
 		}
 
 		return $order;
+	}
+
+	/**
+	 * Returns the snippet key explaining why the cart must not be re-created from this order,
+	 * or null when the order is still unpaid and may be re-created.
+	 *
+	 * The portal transaction is the source of truth (covers the window before the webhook arrives);
+	 * the Shopware order transaction state is a cheap fallback set by the webhook.
+	 *
+	 * @param \Shopware\Core\Checkout\Order\OrderEntity $order
+	 * @param \PostFinanceCheckout\Sdk\Model\Transaction $transaction
+	 *
+	 * @return string|null
+	 */
+	private function getRecreateCartRefusalSnippet(OrderEntity $order, Transaction $transaction): ?string
+	{
+		if ($transaction->getState() === TransactionState::AUTHORIZED) {
+			return 'postfinancecheckout.recreateCart.paymentAuthorized';
+		}
+
+		if (in_array($transaction->getState(), self::PAID_TRANSACTION_STATES, true)) {
+			return 'postfinancecheckout.recreateCart.orderAlreadyPaid';
+		}
+
+		$orderTransactionState = $order->getTransactions()?->last()?->getStateMachineState()?->getTechnicalName();
+		if (in_array($orderTransactionState, self::PAID_ORDER_TRANSACTION_STATES, true)) {
+			return 'postfinancecheckout.recreateCart.orderAlreadyPaid';
+		}
+
+		return null;
 	}
 
 	/**
@@ -449,18 +508,28 @@ class CheckoutController extends StorefrontController {
 		// End Adoption for Headless Storefronts
 
 		try {
-			$this->cartService->deleteCart($salesChannelContext);
-			$cart = $this->cartService->createNew($salesChannelContext->getToken());
-
 			// Configuration
 			$this->settings = $this->settingsService->getSettings($salesChannelContext->getSalesChannel()->getId());
 			$orderEntity    = $this->getOrder($request, $salesChannelContext);
-			$lastTransaction = $orderEntity->getTransactions()->last();
-			if ($lastTransaction && !$lastTransaction->getPaymentMethod()->getAfterOrderEnabled()) {
+			$transaction    = $this->getTransaction($orderId, $salesChannelContext->getContext());
+
+			// A paid or authorized order must never be cancelled and re-created
+			$refusalSnippet = $this->getRecreateCartRefusalSnippet($orderEntity, $transaction);
+			if ($refusalSnippet !== null) {
+				$this->logger->info('Recreate cart refused: order is already paid or authorized', [
+					'orderId'          => $orderId,
+					'transactionId'    => $transaction->getId(),
+					'transactionState' => $transaction->getState(),
+				]);
+				$this->addFlash('warning', $this->trans($refusalSnippet));
 				return $this->redirectToRoute('frontend.home.page');
 			}
 
-			$transaction = $this->getTransaction($orderId, $salesChannelContext->getContext());
+			$lastTransaction = $orderEntity->getTransactions()->last();
+
+			$this->cartService->deleteCart($salesChannelContext);
+			$cart = $this->cartService->createNew($salesChannelContext->getToken());
+
 			$orderTransactionId = $transaction->getMetaData()[TransactionPayload::POSTFINANCECHECKOUT_METADATA_ORDER_TRANSACTION_ID];
 			if (!empty($transaction->getUserFailureMessage())) {
 				$this->addFlash('danger', $transaction->getUserFailureMessage());
@@ -496,17 +565,25 @@ class CheckoutController extends StorefrontController {
 
 			}
 
-			// Close the old, existing order to prevent confusion for the customer
-			$this->orderTransactionStateHandler->cancel($orderTransactionId, $salesChannelContext->getContext());
-			$this->stateMachineRegistry->transition(
-				new Transition(
-					OrderDefinition::ENTITY_NAME,
-					$orderId,
-					self::ORDER_STATE_CANCEL,
-					'stateId'
-				),
-				$salesChannelContext->getContext()
-			);
+			// Close the old, existing order to prevent confusion for the customer.
+			// The order is left untouched, and the webhook decides its final state, when the merchant
+			// keeps failed orders open, the payment method does not allow paying after the order, or the
+			// portal transaction has already been authorized or completed (the customer was charged).
+			if (!$this->settings->isKeepFailedPaymentsOrderOpen()
+				&& $lastTransaction
+				&& $lastTransaction->getPaymentMethod()->getAfterOrderEnabled()
+				&& in_array($transaction->getState(), self::CLOSABLE_TRANSACTION_STATES, true)) {
+				$this->orderTransactionStateHandler->cancel($orderTransactionId, $salesChannelContext->getContext());
+				$this->stateMachineRegistry->transition(
+					new Transition(
+						OrderDefinition::ENTITY_NAME,
+						$orderId,
+						self::ORDER_STATE_CANCEL,
+						'stateId'
+					),
+					$salesChannelContext->getContext()
+				);
+			}
 
 		} catch (\Exception $exception) {
 			$this->addFlash('danger', $this->trans('error.addToCartError'));

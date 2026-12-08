@@ -78,6 +78,10 @@
 		  "label": "Coerenza dell'elemento linea",
 		  "tooltipText": "Se questa opzione è abilitata i totali degli articoli in PostFinanceCheckoutPayment corrisponderanno sempre al totale dell'ordine Shopware"
 		},
+		"orderCloseEnabled": {
+		  "label": "Mantieni l'ordine aperto in caso di pagamento non riuscito.",
+		  "tooltipText": "Se questa impostazione è abilitata, l'ordine rimarrà aperto in caso di mancato pagamento."
+		},
 		"spaceViewId": {
 		  "label": "ID della vista spazio",
 		  "tooltipText": "ID della vista spaziale"

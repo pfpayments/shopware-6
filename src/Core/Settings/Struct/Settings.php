@@ -82,6 +82,13 @@ class Settings extends Struct {
 	protected $paymentsUpdate = true;
 
 	/**
+	 * Keep the order open when a payment fails
+	 *
+	 * @var bool
+	 */
+	protected $keepFailedPaymentsOrderOpen;
+
+	/**
 	 * GDPR mode: no customer data is sent to the portal before the order is placed.
 	 *
 	 * @var bool
@@ -226,6 +233,22 @@ class Settings extends Struct {
 	public function setPaymentsEnabled(bool $paymentsUpdate): void
 	{
 		$this->paymentsUpdate = $paymentsUpdate;
+	}
+
+	/**
+	 * @return bool
+	 */
+	public function isKeepFailedPaymentsOrderOpen(): bool
+	{
+		return boolval($this->keepFailedPaymentsOrderOpen);
+	}
+
+	/**
+	 * @param int $keepFailedPaymentsOrderOpen
+	 */
+	public function setKeepFailedPaymentsOrderOpen(int $keepFailedPaymentsOrderOpen): void
+	{
+		$this->keepFailedPaymentsOrderOpen = $keepFailedPaymentsOrderOpen;
 	}
 
 	/**

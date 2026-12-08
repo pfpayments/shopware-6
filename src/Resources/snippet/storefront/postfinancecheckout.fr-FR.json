@@ -22,6 +22,10 @@
     },
     "paymentMethod": {
       "notAvailable": "Le mode de paiement n'est pas disponible actuellement. Veuillez choisir un autre mode de paiement."
+    },
+    "recreateCart": {
+      "orderAlreadyPaid": "La commande n'a pas pu être restaurée car elle a déjà été payée.",
+      "paymentAuthorized": "La commande n'a pas pu être restaurée car son paiement a déjà été autorisé."
     }
   }
 }

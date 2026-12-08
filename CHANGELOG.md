@@ -1,3 +1,6 @@
+# 6.3.2
+- fixed issue whereby already successful orders could be marked as cancelled
+
 # 6.3.1
 - Added GDPR mode which anonomizes transactions in the portal until payment is attempted
 

@@ -1,3 +1,6 @@
+# 6.3.2
+- Problem behoben, durch das bereits erfolgreich abgeschlossene Bestellungen als storniert markiert werden konnten
+
 # 6.3.1
 - DSGVO-Modus hinzugefügt, der Transaktionen im Portal anonymisiert, bis ein Zahlungsversuch unternommen wird.
 
